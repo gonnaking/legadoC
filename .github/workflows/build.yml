@@ -26,17 +26,19 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 36
-          ndk-version: r27c
-          build-tools-version: 36.0.0
-          cmdline-tools-version: latest
-          install: false
-
-      - name: Install required SDK packages
+      - name: Set up Android SDK manually
         run: |
+          # Install Android cmdline-tools if not present
+          if [ ! -d "/usr/local/lib/android/sdk/cmdline-tools/latest" ]; then
+            mkdir -p /usr/local/lib/android/sdk/cmdline-tools
+            cd /usr/local/lib/android/sdk/cmdline-tools
+            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q commandlinetools-linux-11076708_latest.zip
+            mv cmdline-tools latest
+            rm commandlinetools-linux-11076708_latest.zip
+          fi
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1" "platform-tools"
 
