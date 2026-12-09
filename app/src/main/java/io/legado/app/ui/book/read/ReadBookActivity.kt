@@ -785,20 +785,22 @@ class ReadBookActivity : BaseReadBookActivity(),
                 Intent(this, HighlightRuleActivity::class.java)
             )
             R.id.menu_enable_ai_chapter_purify -> changeAiChapterPurifyState()
-            R.id.menu_sensitive_restore -> ReadBook.book?.let { book ->
-                AiChapterPurifyService.processCachedRange(
-                    book = book,
-                    startChapterIndex = ReadBook.durChapterIndex,
-                    chapterCount = 1,
-                    force = true,
-                    triggerSource = "menu_sensitive_restore",
-                    onlyTypes = listOf("sensitive"),
-                    onProgress = { progress ->
-                        withContext(Main) {
-                            showAiChapterPurifyProgress(progress)
+            R.id.menu_sensitive_restore -> lifecycleScope.launch {
+                ReadBook.book?.let { book ->
+                    AiChapterPurifyService.processCachedRange(
+                        book = book,
+                        startChapterIndex = ReadBook.durChapterIndex,
+                        chapterCount = 1,
+                        force = true,
+                        triggerSource = "menu_sensitive_restore",
+                        onlyTypes = listOf("sensitive"),
+                        onProgress = { progress ->
+                            withContext(Main) {
+                                showAiChapterPurifyProgress(progress)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
             R.id.menu_re_segment -> ReadBook.book?.let {
                 it.setReSegment(!it.getReSegment())
