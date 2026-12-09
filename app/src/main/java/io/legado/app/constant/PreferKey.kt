@@ -146,6 +146,7 @@ object PreferKey {
     const val aiChapterPurifyTypoEnabled = "aiChapterPurifyTypoEnabled"
     const val aiChapterPurifyNoiseEnabled = "aiChapterPurifyNoiseEnabled"
     const val aiChapterPurifyAdEnabled = "aiChapterPurifyAdEnabled"
+    const val aiChapterPurifySensitiveEnabled = "aiChapterPurifySensitiveEnabled"
     const val aiChapterPurifySummaryEnabled = "aiChapterPurifySummaryEnabled"
     const val aiCreationReuseCurrentModel = "aiCreationReuseCurrentModel"
     const val aiCreationProvider = "aiCreationProvider"

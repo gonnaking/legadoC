@@ -2092,6 +2092,8 @@
     <string name="ai_chapter_purify_noise">清理噪声</string>
     <string name="ai_chapter_purify_noise_summary">处理乱码、异常标记和站点污染。</string>
     <string name="ai_chapter_purify_ad">去除广告</string>
+    <string name="ai_chapter_purify_sensitive">恢复敏感词</string>
+    <string name="ai_chapter_purify_sensitive_summary">把被＊ × 〇 口 或替换词掩盖的敏感词，依上下文还原原文。默认关闭，开启后才跑。</string>
     <string name="ai_chapter_purify_ad_summary">只删除明确无关的完整广告段落。</string>
     <string name="ai_chapter_purify_number_invalid">请输入 %1$d 到 %2$d 之间的数字。</string>
     <string name="ai_chapter_purify_failed">AI章节净化失败：%s</string>

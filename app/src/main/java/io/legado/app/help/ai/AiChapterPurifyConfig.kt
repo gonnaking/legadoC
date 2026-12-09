@@ -21,7 +21,7 @@ data class AiChapterPurifyModelTarget(
 
 object AiChapterPurifyConfig {
 
-    val supportedTypes = listOf("ad", "typo", "noise")
+    val supportedTypes = listOf("ad", "typo", "noise", "sensitive")
 
     const val DEFAULT_CHAPTER_COUNT = 2
     const val DEFAULT_SEGMENT_LIMIT = 10_000
@@ -59,6 +59,7 @@ object AiChapterPurifyConfig {
         - typo：非常明确的错别字、OCR 错字或异体字；old 和 new 至少两个字符，不改写文风。
         - noise：正文中夹杂的异常字符、数字编号、乱码或站名污染；不得补写正文。
         - ad：完整且明确与作品正文无关的广告、引流、群号、网址推广或盗版说明；new 必须为空字符串。
+        - sensitive：被和谐或替换的敏感词（含 ＊ × 〇 口 等符号，或短替换词）；old 必须精确出现在输入片段里，new 是依上下文还原出的原词（1~12 字，不含空白与标记）。上下文不明确时不输出；不得改写文风或新增内容。
 
         段落编号由客户端在输入预处理完成后追加，必须使用编号定位原始段落。
         对 ad 只返回 id 和 type，不返回 old 或 new；程序会根据 id 删除 B 中的完整广告段落。
@@ -152,7 +153,13 @@ object AiChapterPurifyConfig {
             it.copy(scopes = it.effectiveScopes())
         }
 
-    fun enabledTypes(): List<String> = supportedTypes.filter { isTypeEnabled(it) }
+    /**
+     * @param onlyTypes 非空时仅返回其中已启用的类型（用于“敏感词恢复”等专项入口，绕过全局开关）。
+     */
+    fun enabledTypes(onlyTypes: List<String> = emptyList()): List<String> {
+        val types = supportedTypes.filter { isTypeEnabled(it) }
+        return if (onlyTypes.isEmpty()) types else types.filter { it in onlyTypes }
+    }
 
     private fun parsePreprocessJson(json: String): List<AiChapterPurifyPreprocessRule> {
         val rules = GSON.fromJsonArray<AiChapterPurifyPreprocessRule>(json).getOrElse {
@@ -221,10 +228,16 @@ object AiChapterPurifyConfig {
         get() = appCtx.getPrefBoolean(PreferKey.aiChapterPurifyAdEnabled, true)
         set(value) = appCtx.putPrefBoolean(PreferKey.aiChapterPurifyAdEnabled, value)
 
+    /** 敏感词恢复：默认关闭，避免误改写正文；仅在用户显式开启后才跑 sensitive 路径。 */
+    var sensitiveEnabled: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.aiChapterPurifySensitiveEnabled, false)
+        set(value) = appCtx.putPrefBoolean(PreferKey.aiChapterPurifySensitiveEnabled, value)
+
     fun isTypeEnabled(type: String): Boolean = when (type.lowercase()) {
         "typo" -> typoEnabled
         "noise" -> noiseEnabled
         "ad" -> adEnabled
+        "sensitive" -> sensitiveEnabled
         else -> false
     }
 

@@ -69,7 +69,10 @@ sealed interface AiChapterPurifyProgress {
 
 object AiChapterPurifyHelper {
 
-    private val supportedTypes = setOf("typo", "noise", "ad")
+    private val supportedTypes = setOf("typo", "noise", "ad", "sensitive")
+
+    /** 审查标记：old 必须含其一，或是短嫌疑替换词（1–4 字）。 */
+    private val SENSITIVE_MARKERS: Set<Char> = "＊*×x〇○●■□口☆".toSet()
     private val presentationMarkupRegex = Regex(
         "<img\\b[^>]*>",
         RegexOption.IGNORE_CASE
@@ -108,14 +111,12 @@ object AiChapterPurifyHelper {
     suspend fun generateRules(
         paragraphs: List<AiChapterPurifyParagraph>,
         chapterIndex: Int,
-        onProgress: suspend (AiChapterPurifyProgress) -> Unit = {}
+        onProgress: suspend (AiChapterPurifyProgress) -> Unit = {},
+        onlyTypes: List<String> = emptyList()
     ): List<AiChapterPurifyRule> {
         require(paragraphs.isNotEmpty()) { "章节没有可处理的内容" }
-        require(
-            AiChapterPurifyConfig.typoEnabled ||
-                AiChapterPurifyConfig.noiseEnabled ||
-                AiChapterPurifyConfig.adEnabled
-        ) { "请至少启用一种净化类型" }
+        val enabledTypes = AiChapterPurifyConfig.enabledTypes(onlyTypes)
+        require(enabledTypes.isNotEmpty()) { "没有已启用的净化类型" }
 
         val enabledTypes = AiChapterPurifyConfig.enabledTypes()
         val chunks = splitIntoChunks(
@@ -279,6 +280,9 @@ object AiChapterPurifyHelper {
             and new must contain the intended replacement. The client maps old back to B before storing the rule.
             For noise, do not rewrite normal prose. Return an empty rules array when uncertain.
             Never return HTML tags, image data, base64 data, SVG markup, or click metadata as a rule.
+            For sensitive, old must contain a censor marker (such as ＊ × x 〇 口) or be a short suspected replacement word;
+            new must be the restored original word or phrase of at most 12 characters with no whitespace or markup.
+            Restore a sensitive word only when the context makes it clear; otherwise omit that rule.
             Those are presentation artifacts removed from the model input, not chapter text.
 
             Task prompt controlled by the user:
@@ -414,6 +418,37 @@ object AiChapterPurifyHelper {
                 if (old != source || new.isNotEmpty()) {
                     throw AiChapterPurifyException(
                         "AI 返回的净化规则无效：第 $position 条广告规则必须整段删除"
+                    )
+                }
+            }
+
+            "sensitive" -> {
+                val restored = new.trim()
+                if (restored.isBlank()) {
+                    throw AiChapterPurifyException(
+                        "AI 返回的净化规则无效：第 $position 条敏感词恢复规则 new 不能为空"
+                    )
+                }
+                if (restored.any { it.isWhitespace() }) {
+                    throw AiChapterPurifyException(
+                        "AI 返回的净化规则无效：第 $position 条敏感词恢复规则 new 不能含空白"
+                    )
+                }
+                if (restored.contains('<') || restored.contains('>')) {
+                    throw AiChapterPurifyException(
+                        "AI 返回的净化规则无效：第 $position 条敏感词恢复规则 new 不能含标记"
+                    )
+                }
+                if (restored.length !in 1..12) {
+                    throw AiChapterPurifyException(
+                        "AI 返回的净化规则无效：第 $position 条敏感词恢复规则 new 长度必须在 1~12 字"
+                    )
+                }
+                val oldContainsMarker = old.any { SENSITIVE_MARKERS.contains(it) }
+                val shortSwap = old.length in 1..4 && restored.length in 1..4
+                if (!oldContainsMarker && !shortSwap) {
+                    throw AiChapterPurifyException(
+                        "AI 返回的净化规则无效：第 $position 条敏感词恢复规则 old 必须含审查符号（＊ × 〇 口 等）或是 1~4 字的短替换词"
                     )
                 }
             }

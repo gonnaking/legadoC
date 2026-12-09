@@ -95,6 +95,13 @@
             app:iconSpaceReserved="false" />
 
         <io.legado.app.lib.prefs.SwitchPreference
+            android:defaultValue="false"
+            android:key="aiChapterPurifySensitiveEnabled"
+            android:summary="@string/ai_chapter_purify_sensitive_summary"
+            android:title="@string/ai_chapter_purify_sensitive"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.SwitchPreference
             android:defaultValue="true"
             android:key="aiChapterPurifyNoiseEnabled"
             android:summary="@string/ai_chapter_purify_noise_summary"

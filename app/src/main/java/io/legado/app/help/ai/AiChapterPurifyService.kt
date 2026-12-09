@@ -30,6 +30,7 @@ object AiChapterPurifyService {
         chapterCount: Int = AiChapterPurifyConfig.chapterCount,
         force: Boolean = false,
         triggerSource: String? = null,
+        onlyTypes: List<String> = emptyList(),
         onProgress: suspend (AiChapterPurifyProgress) -> Unit = {}
     ): AiChapterPurifyRunResult {
         require(chapterCount >= AiChapterPurifyConfig.MIN_CHAPTER_COUNT) {
@@ -50,7 +51,8 @@ object AiChapterPurifyService {
                 "replaceEnabled=${book.getUseReplaceRule()}\n" +
                 "types=typo:${AiChapterPurifyConfig.typoEnabled}," +
                 "noise:${AiChapterPurifyConfig.noiseEnabled}," +
-                "ad:${AiChapterPurifyConfig.adEnabled}"
+                "ad:${AiChapterPurifyConfig.adEnabled}" +
+                (if (onlyTypes.isEmpty()) "" else ", onlyTypes=${onlyTypes.joinToString(",")}")"
         )
         val chapters = appDb.bookChapterDao.getChapterList(
             book.bookUrl,
@@ -185,7 +187,8 @@ object AiChapterPurifyService {
                 val rules = AiChapterPurifyHelper.generateRules(
                     paragraphs = paragraphs,
                     chapterIndex = chapter.index,
-                    onProgress = onProgress
+                    onProgress = onProgress,
+                    onlyTypes = onlyTypes
                 )
                 currentCoroutineContext().ensureActive()
                 val chapterAddedRules = insertNewRules(book, rules)

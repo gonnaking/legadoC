@@ -121,6 +121,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_sensitive_restore"
+        android:title="@string/ai_chapter_purify_sensitive"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_same_title_removed"
         android:checkable="true"
         android:title="@string/same_title_removed"

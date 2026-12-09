@@ -1096,6 +1096,8 @@
     <string name="ai_chapter_purify_noise">Clean noise</string>
     <string name="ai_chapter_purify_noise_summary">Handle garbling, abnormal markers, and site pollution.</string>
     <string name="ai_chapter_purify_ad">Remove ads</string>
+    <string name="ai_chapter_purify_sensitive">Restore sensitive words</string>
+    <string name="ai_chapter_purify_sensitive_summary">Restore words censored or replaced by symbols such as ＊ × 〇 口 based on context. Off by default; runs only after enabled.</string>
     <string name="ai_chapter_purify_ad_summary">Remove only whole paragraphs that are clearly unrelated ads.</string>
     <string name="ai_chapter_purify_number_invalid">Enter a number between %1$d and %2$d.</string>
     <string name="ai_chapter_purify_failed">AI chapter purification failed: %s</string>
