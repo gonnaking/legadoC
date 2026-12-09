@@ -788,7 +788,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             R.id.menu_sensitive_restore -> ReadBook.book?.let { book ->
                 AiChapterPurifyService.processCachedRange(
                     book = book,
-                    startChapterIndex = chapterIndex,
+                    startChapterIndex = ReadBook.durChapterIndex,
                     chapterCount = 1,
                     force = true,
                     triggerSource = "menu_sensitive_restore",

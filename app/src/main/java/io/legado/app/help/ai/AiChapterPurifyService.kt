@@ -52,7 +52,7 @@ object AiChapterPurifyService {
                 "types=typo:${AiChapterPurifyConfig.typoEnabled}," +
                 "noise:${AiChapterPurifyConfig.noiseEnabled}," +
                 "ad:${AiChapterPurifyConfig.adEnabled}" +
-                (if (onlyTypes.isEmpty()) "" else ", onlyTypes=${onlyTypes.joinToString(",")}")"
+                (if (onlyTypes.isEmpty()) "" else ", onlyTypes=${onlyTypes.joinToString(",")}")
         )
         val chapters = appDb.bookChapterDao.getChapterList(
             book.bookUrl,

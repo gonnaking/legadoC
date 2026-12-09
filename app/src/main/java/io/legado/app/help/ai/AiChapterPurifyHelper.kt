@@ -118,7 +118,6 @@ object AiChapterPurifyHelper {
         val enabledTypes = AiChapterPurifyConfig.enabledTypes(onlyTypes)
         require(enabledTypes.isNotEmpty()) { "没有已启用的净化类型" }
 
-        val enabledTypes = AiChapterPurifyConfig.enabledTypes()
         val chunks = splitIntoChunks(
             paragraphs,
             AiChapterPurifyConfig.segmentLimit,
