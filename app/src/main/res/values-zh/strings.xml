@@ -15,7 +15,7 @@
     <string name="ai_chapter_purify_stream_phase_activity">处理中</string>
     <string name="ai_chapter_purify_stream_progress">第 %1$d 章 批次 %2$d/%3$d：%4$s，%5$s tokens，%6$.1f tok/s，已用 %7$d 秒</string>
     <!--App-->
-    <string name="app_name">阅读 C</string>
+    <string name="app_name">阅读 C·还原</string>
     <string name="app_name_a">阅读R·A</string>
     <string name="app_name_s">阅读R·Plus</string>
     <string name="receiving_shared_label">阅读R·搜索</string>
