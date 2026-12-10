@@ -30,7 +30,7 @@ def buildVersionCode = project.hasProperty("VERSION_CODE")
 
 android {
     compileSdk = compile_sdk_version
-    namespace = 'io.legado.app.restored'
+    namespace = 'io.legado.app'
     kotlin {
         jvmToolchain {
             languageVersion.set(JavaLanguageVersion.of(17))
